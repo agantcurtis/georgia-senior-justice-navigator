@@ -307,6 +307,68 @@ if (!Recognition) {
   recognition.addEventListener('end', () => { voiceButton.disabled = false; });
 }
 
+const fraudForm = $('#fraud-form');
+const fraudResult = $('#fraud-result');
+const fraudSigns = {
+  pressure: 'Pressure, secrecy, or threats',
+  payment: 'A request for a hard-to-recover payment',
+  information: 'A request for sensitive account information',
+  transaction: 'An unrecognized transaction or account change'
+};
+
+fraudForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const answers = new FormData(fraudForm);
+  const yes = Object.keys(fraudSigns).filter((key) => answers.get(key) === 'yes');
+  const unsure = Object.keys(fraudSigns).filter((key) => answers.get(key) === 'unsure');
+  const skipped = Object.keys(fraudSigns).filter((key) => !answers.has(key));
+  const summary = yes.length
+    ? 'Possible warning signs need attention.'
+    : unsure.length || skipped.length
+      ? 'There may be more to find out.'
+      : 'No warning signs were selected.';
+  const actions = [
+    'Pause and verify the request independently. Do not use a phone number or link from a suspicious message; contact the organization using a number you know is genuine.',
+    ...((answers.get('payment') !== 'no') ? ['If payment was requested or sent, stop before sending more and contact the bank, card issuer, or payment service promptly using its official contact information.'] : []),
+    ...((answers.get('information') !== 'no') ? ['If account details or a verification code may have been shared, contact the affected provider using its official contact information and ask how to secure the account.'] : []),
+    ...((answers.get('transaction') !== 'no') ? ['If you see an unfamiliar transaction or account change, contact your financial institution promptly using a trusted number and ask about protecting the account.'] : [])
+  ];
+  fraudResult.replaceChildren();
+  const heading = document.createElement('h3');
+  heading.textContent = summary;
+  const explanation = document.createElement('p');
+  explanation.textContent = 'This demonstration cannot determine whether fraud has occurred or rule it out. You do not need proof to ask for help.';
+  fraudResult.append(heading, explanation);
+  if (yes.length || unsure.length || skipped.length) {
+    const details = document.createElement('p');
+    const parts = [];
+    if (yes.length) parts.push(`Selected warning signs: ${yes.map((key) => fraudSigns[key]).join('; ')}.`);
+    if (unsure.length) parts.push(`Not sure: ${unsure.map((key) => fraudSigns[key]).join('; ')}.`);
+    if (skipped.length) parts.push(`${skipped.length} question${skipped.length === 1 ? ' was' : 's were'} skipped.`);
+    details.textContent = parts.join(' ');
+    fraudResult.append(details);
+  }
+  const nextHeading = document.createElement('h4');
+  nextHeading.textContent = 'Possible next steps';
+  const list = document.createElement('ul');
+  actions.forEach((action) => {
+    const item = document.createElement('li');
+    item.textContent = action;
+    list.append(item);
+  });
+  const reporting = document.createElement('li');
+  reporting.innerHTML = 'Report a suspected scam to the <a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener noreferrer">Federal Trade Commission ↗</a>. For suspected exploitation of an older adult, see <a href="https://georgia.gov/report-elder-abuse" target="_blank" rel="noopener noreferrer">Georgia reporting options ↗</a>.';
+  list.append(reporting);
+  fraudResult.append(nextHeading, list);
+  fraudResult.hidden = false;
+  fraudResult.focus();
+});
+fraudForm.addEventListener('change', () => { fraudResult.hidden = true; });
+fraudForm.addEventListener('reset', () => {
+  fraudResult.hidden = true;
+  fraudResult.replaceChildren();
+});
+
 $('#assessment-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const hasConcerns = $$('input[name="concern"]:checked').length > 0;
