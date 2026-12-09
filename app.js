@@ -39,7 +39,8 @@ const cases = [
   {id:'GSJN-1001', county:'Fulton', need:'Benefits & documents', status:'Open'},
   {id:'GSJN-1002', county:'Bibb', need:'Financial safety', status:'In progress'},
   {id:'GSJN-1003', county:'Chatham', need:'Transportation', status:'Follow-up'},
-  {id:'GSJN-1004', county:'Cobb', need:'Legal assistance', status:'Open'}
+  {id:'GSJN-1004', county:'Cobb', need:'Legal assistance', status:'Open'},
+  {id:'GSJN-1005', county:'Fulton', need:'Caregiver support', status:'Open'}
 ];
 
 // Fictional Q4 aggregates; earlier quarters are scaled for the demonstration.
@@ -175,7 +176,19 @@ countySelect.addEventListener('change', renderResources);
 $('#resource-type').addEventListener('change', renderResources);
 renderResources();
 
+function updateCaregiverProgress() {
+  const completed = $$('[data-caregiver-step]:checked').length;
+  $('#caregiver-progress').textContent = `${completed} of 4 steps checked`;
+}
+$$('[data-caregiver-step]').forEach((step) => step.addEventListener('change', updateCaregiverProgress));
+
 const chatTopics = {
+  caregiving: {
+    pattern:/\b(caregivers?|caregiving|respite|home[\s-]+care|personal[\s-]+care|care for)\b/,
+    response:'If you are arranging care for someone, Georgia’s Aging and Disability Resource Connection can connect you with local options for in-home support, respite, and caregiver programs. Ask about assessment, eligibility, and availability. For private care, compare services and costs and check applicable provider licensing.',
+    questions:'Ask the local aging network about in-home support, respite, caregiver programs, and whether an assessment is needed. If comparing private providers, ask about services, total costs, worker screening, supervision, and backup coverage.',
+    phone:'1-866-552-4464'
+  },
   planning: {
     pattern:/\b(guardians?(?:hip)?|conservators?(?:hip)?|power[\s-]+of[\s-]+attorney|poa|advance[\s-]+directive)\b/,
     response:'Guardianship, conservatorship, and powers of attorney have different purposes and can affect a person’s rights. Explore the guide and ask a Georgia lawyer about the options and less restrictive alternatives.',
@@ -209,6 +222,7 @@ const chatTopics = {
 };
 
 const initialPrompts = [
+  ['Caregiver support', 'I need help finding care for someone'],
   ['Transportation', 'I need a ride to an appointment'],
   ['Legal help', 'I need help with legal issues'],
   ['Guardianship & POA', 'I have a question about guardianship and power of attorney'],
@@ -421,15 +435,16 @@ $('#assessment-form').addEventListener('submit', (event) => {
 });
 
 const serviceAreas = [
+  {id:'caregiving', label:'Caregiver & in-home support', referral:'Caregiver support', resource:resources.find((item) => item.title === 'Georgia Aging and Disability Resource Connection')},
   {id:'benefits', label:'Benefits', referral:'Benefits and documentation', resource:resources.find((item) => item.title === 'Georgia Gateway')},
   {id:'legal', label:'Legal', referral:'Legal assistance', resource:resources.find((item) => item.title === 'Georgia Legal Aid')},
   {id:'healthcare', label:'Healthcare', referral:'Healthcare', resource:resources.find((item) => item.title === 'Find a health center')},
   {id:'social', label:'Social & aging services', referral:'Local aging services', resource:resources.find((item) => item.title === 'Georgia Aging and Disability Resource Connection')}
 ];
-const primaryNeedAreas = {'Benefits & documents':'benefits', 'Legal assistance':'legal', Healthcare:'healthcare', 'Local aging services':'social'};
+const primaryNeedAreas = {'Benefits & documents':'benefits', 'Legal assistance':'legal', Healthcare:'healthcare', 'Local aging services':'social', 'Caregiver support':'caregiving'};
 
 let selectedCase = cases[0];
-let nextCaseNumber = 1005;
+let nextCaseNumber = 1006;
 cases.forEach((item) => {
   item.followup = '';
   item.tasks = [];
