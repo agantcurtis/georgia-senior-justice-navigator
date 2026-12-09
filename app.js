@@ -157,6 +157,12 @@ $('#resource-type').addEventListener('change', renderResources);
 renderResources();
 
 const chatTopics = {
+  planning: {
+    pattern:/\b(guardians?(?:hip)?|conservators?(?:hip)?|power[\s-]+of[\s-]+attorney|poa|advance[\s-]+directive)\b/,
+    response:'Guardianship, conservatorship, and powers of attorney have different purposes and can affect a person’s rights. Explore the guide and ask a Georgia lawyer about the options and less restrictive alternatives.',
+    questions:'Ask what decisions need support, which alternatives preserve the person’s choices, and how existing documents or court orders affect their rights. A Georgia lawyer can help you understand the situation.',
+    phone:'1-866-552-4464'
+  },
   transportation: {
     pattern:/\b(transport\w*|rides?|bus|travel|car|appointments?)\b/,
     response:'Getting to an appointment can be difficult. Georgia Aging can help you explore transportation options in your county. Availability and eligibility vary.',
@@ -186,6 +192,7 @@ const chatTopics = {
 const initialPrompts = [
   ['Transportation', 'I need a ride to an appointment'],
   ['Legal help', 'I need help with legal issues'],
+  ['Guardianship & POA', 'I have a question about guardianship and power of attorney'],
   ['Benefits', 'I need help applying for benefits'],
   ['Safety concern', 'I have a safety concern']
 ];
@@ -251,7 +258,7 @@ function responseFor(text) {
     currentTopic = null;
     return {text:'If someone is in immediate danger, call 911. This demonstration is not monitored and cannot contact emergency services.', actions:[{label:'Call 911', href:'tel:911'}]};
   }
-  const topic = Object.keys(chatTopics).find((key) => chatTopics[key].pattern.test(value));
+  const topic = chatTopics.safety.pattern.test(value) ? 'safety' : Object.keys(chatTopics).find((key) => chatTopics[key].pattern.test(value));
   if (topic) currentTopic = topic;
   const followUp = /\b(what should i ask|what (?:do|can) i ask|questions to ask)\b/.test(value);
   if (topic || (followUp && currentTopic)) {
@@ -260,7 +267,8 @@ function responseFor(text) {
       text:followUp ? details.questions : details.response,
       actions:[
         {label:`Call ${details.phone}`, href:`tel:${details.phone.replaceAll('-', '')}`},
-        {label:'View related resources →', href:'#resources', resourceType:currentTopic},
+        {label:'View related resources →', href:'#resources', resourceType:currentTopic === 'planning' ? 'legal' : currentTopic},
+        ...(currentTopic === 'planning' ? [{label:'Guardianship & POA guide →', href:'#planning'}] : []),
         ...(currentTopic === 'safety' ? [{label:'Safety check-in →', href:'#assessment'}] : [])
       ]
     };
