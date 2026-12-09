@@ -6,7 +6,7 @@ The landing page uses a forest-green and sage identity, clear resource entry poi
 
 ## Prototype limitations
 
-- The navigator uses prewritten, keyword-based responses; it is not an AI service, a live navigator, or a substitute for professional advice. Browser voice recognition may send audio to the browser's speech provider.
+- The navigator uses prewritten, keyword-based responses and a limited contextual follow-up; it is not an AI service, a live navigator, or a substitute for professional advice. It may not understand every question. Chat messages remain in the page until starting over or refreshing; browser voice recognition may send audio to the browser's speech provider.
 - Cases, referrals, and dashboard figures are fictional. Referrals are not sent, and workspace changes disappear when the page is refreshed. Do not enter real personal or sensitive information.
 - The county selector lists all 159 Georgia counties. Direct local aging agency contacts are included for Bibb, Chatham, Cobb, and Fulton; for other counties, use the linked statewide directory. Services and eligibility should be confirmed with providers.
 - The safety check-in is not a diagnosis or a report. Call 911 for immediate danger.

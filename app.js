@@ -146,7 +146,42 @@ countySelect.addEventListener('change', renderResources);
 $('#resource-type').addEventListener('change', renderResources);
 renderResources();
 
-function addMessage(who, text) {
+const chatTopics = {
+  transportation: {
+    pattern:/\b(transport\w*|rides?|bus|travel|car|appointments?)\b/,
+    response:'Getting to an appointment can be difficult. Georgia Aging can help you explore transportation options in your county. Availability and eligibility vary.',
+    questions:'When you call, ask what rides are available in your county, who is eligible, how far ahead to schedule, and whether a phone or virtual appointment is possible.',
+    phone:'1-866-552-4464'
+  },
+  legal: {
+    pattern:/\b(lawyers?|legal|law|court|eviction|attorneys?)\b/,
+    response:'Georgia Legal Aid can help you find legal assistance. Georgia Senior Legal Aid is a starting point for people age 60 or older; eligibility and services vary.',
+    questions:'When you call, ask about eligibility, deadlines, what documents to have ready, and whether you can speak with someone by phone.',
+    phone:'404-389-9992'
+  },
+  benefits: {
+    pattern:/\b(benefits?|medicaid|medicare|food|snap|income|applications?|paperwork|documents?|intake)\b/,
+    response:'Georgia Aging can help you explore benefits and connect with local support. You can ask for help with the application process.',
+    questions:'When you call, ask which programs may be available, what documents are needed, whether intake can happen by phone, and whether someone can help gather paperwork.',
+    phone:'1-866-552-4464'
+  },
+  safety: {
+    pattern:/\b(abus\w*|scam\w*|fraud\w*|stolen|steal\w*|exploit\w*|unsafe|safety|threat\w*|money missing)\b/,
+    response:'Your concern deserves attention. For suspected abuse of an older adult living in the community, call Adult Protective Services at 1-866-552-4464 and select option 3. Different reporting options apply to long-term care facilities.',
+    questions:'You do not need proof to ask for help. Ask about reporting options and what information might be useful. If someone is in immediate danger, call 911.',
+    phone:'1-866-552-4464'
+  }
+};
+
+const initialPrompts = [
+  ['Transportation', 'I need a ride to an appointment'],
+  ['Legal help', 'I need help with legal issues'],
+  ['Benefits', 'I need help applying for benefits'],
+  ['Safety concern', 'I have a safety concern']
+];
+let currentTopic = null;
+
+function addMessage(who, text, actions = []) {
   const message = document.createElement('div');
   message.className = `message ${who}`;
   const label = document.createElement('span');
@@ -155,32 +190,92 @@ function addMessage(who, text) {
   const content = document.createElement('p');
   content.textContent = text;
   message.append(label, document.createElement('br'), content);
+  if (actions.length) {
+    const links = document.createElement('div');
+    links.className = 'message-actions';
+    actions.forEach((action) => {
+      const link = document.createElement('a');
+      link.href = action.href;
+      link.textContent = action.label;
+      if (action.resourceType) {
+        link.addEventListener('click', () => {
+          $('#resource-type').value = action.resourceType;
+          renderResources();
+        });
+      }
+      links.append(link);
+    });
+    message.append(links);
+  }
   $('#chat-messages').append(message);
   $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
 }
 
+function renderPrompts(followUp = false) {
+  const container = $('#quick-prompts');
+  container.replaceChildren();
+  const label = document.createElement('span');
+  label.textContent = followUp ? 'CONTINUE OR CHANGE TOPIC' : 'CHOOSE A TOPIC';
+  container.append(label);
+  const prompts = followUp ? [['What should I ask?', 'What should I ask?'], ...initialPrompts] : initialPrompts;
+  prompts.forEach(([title, prompt]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = title;
+    button.addEventListener('click', () => sendMessage(prompt));
+    container.append(button);
+  });
+}
+
+function resetChat() {
+  currentTopic = null;
+  $('#chat-messages').replaceChildren();
+  $('#chat-input').value = '';
+  addMessage('bot', "Hello! I'm here to help you find a starting point. Choose a topic below or tell me what you're looking for.");
+  renderPrompts();
+}
+
 function responseFor(text) {
   const value = text.toLowerCase();
-  if (/\b(danger|emergency|911|hurt|violence)\b/.test(value)) return 'If someone is in immediate danger, call 911. This demonstration is not monitored and cannot contact emergency services.';
-  if (/\b(abus\w*|scam\w*|fraud\w*|stolen|steal\w*|exploit\w*|unsafe|safety|threat\w*|money missing)\b/.test(value)) return 'For a safety concern, visit Fraud & Safety for possible next steps. To report suspected abuse of an older adult living in the community, call 1-866-552-4464 and select option 3. If someone is in immediate danger, call 911.';
-  if (/\b(transport|transportation|ride|rides|bus|travel|car|appointment)\b/.test(value)) return 'For transportation, call Georgia Aging at 1-866-552-4464 and ask about options in your county. You can also ask whether a phone or virtual appointment is available. Visit Find Resources to learn more.';
-  if (/\b(lawyer|legal|law|court|eviction|attorney)\b/.test(value)) return 'Georgia Legal Aid can help you find legal assistance and explain eligibility. People 60 or older can call Georgia Senior Legal Aid at 404-389-9992. Visit Find Resources for their directory.';
-  if (/\b(benefit|benefits|medicaid|medicare|food|snap|income|application|paperwork|document|documents|intake)\b/.test(value)) return 'Georgia Aging can help you explore benefits and local support. Call 1-866-552-4464 and ask what documents you need, whether intake can happen by phone, and whether someone can help you gather paperwork.';
-  return 'I can help you find a starting point for legal help, transportation, benefits, documents, or safety. Try one of those topics, or call Georgia Aging at 1-866-552-4464 to speak with someone.';
+  if (/\b(danger|emergency|911|hurt|violence)\b/.test(value)) {
+    currentTopic = null;
+    return {text:'If someone is in immediate danger, call 911. This demonstration is not monitored and cannot contact emergency services.', actions:[{label:'Call 911', href:'tel:911'}]};
+  }
+  const topic = Object.keys(chatTopics).find((key) => chatTopics[key].pattern.test(value));
+  if (topic) currentTopic = topic;
+  const followUp = /\b(what should i ask|what (?:do|can) i ask|questions to ask)\b/.test(value);
+  if (topic || (followUp && currentTopic)) {
+    const details = chatTopics[currentTopic];
+    return {
+      text:followUp ? details.questions : details.response,
+      actions:[
+        {label:`Call ${details.phone}`, href:`tel:${details.phone.replaceAll('-', '')}`},
+        {label:'View related resources →', href:'#resources', resourceType:currentTopic},
+        ...(currentTopic === 'safety' ? [{label:'Safety check-in →', href:'#assessment'}] : [])
+      ]
+    };
+  }
+  return {text:"I'm a scripted demo and may not understand that question. Try a topic below, or call Georgia Aging at 1-866-552-4464 to speak with someone.", actions:[{label:'Call 1-866-552-4464', href:'tel:18665524464'}]};
 }
 
 function sendMessage(text) {
   const trimmed = text.trim();
   if (!trimmed) return;
   addMessage('user', trimmed);
-  addMessage('bot', responseFor(trimmed));
+  const response = responseFor(trimmed);
+  addMessage('bot', response.text, response.actions);
+  renderPrompts(Boolean(currentTopic));
   $('#chat-input').value = '';
 }
 $('#chat-form').addEventListener('submit', (event) => {
   event.preventDefault();
   sendMessage($('#chat-input').value);
 });
-$$('[data-prompt]').forEach((button) => button.addEventListener('click', () => sendMessage(button.dataset.prompt)));
+$('#clear-chat').addEventListener('click', () => {
+  resetChat();
+  $('#chat-input').focus();
+});
+resetChat();
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const voiceButton = $('#voice-input');
