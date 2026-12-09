@@ -27,8 +27,8 @@ const cases = [
   {id:'GSJN-1004', county:'Cobb', need:'Legal assistance', status:'Open'}
 ];
 
-// Each fictional aggregate represents one county and support area.
-const dashboardData = [
+// Fictional Q4 aggregates; earlier quarters are scaled for the demonstration.
+const dashboardBaseline = [
   {county:'Fulton', type:'Legal', people:32, referrals:25, completed:18, pending:5, followup:2},
   {county:'Fulton', type:'Benefits', people:24, referrals:20, completed:14, pending:4, followup:2},
   {county:'Fulton', type:'Transportation', people:16, referrals:15, completed:11, pending:3, followup:1},
@@ -46,6 +46,16 @@ const dashboardData = [
   {county:'Bibb', type:'Transportation', people:13, referrals:11, completed:7, pending:3, followup:1},
   {county:'Bibb', type:'Safety', people:7, referrals:6, completed:4, pending:1, followup:1}
 ];
+const dashboardQuarters = ['Q1', 'Q2', 'Q3', 'Q4'];
+const dashboardData = dashboardQuarters.flatMap((quarter, index) => {
+  const scale = [0.6, 0.75, 0.85, 1][index];
+  return dashboardBaseline.map((record) => {
+    const completed = Math.round(record.completed * scale);
+    const pending = Math.round(record.pending * scale);
+    const followup = Math.round(record.followup * scale);
+    return {...record, quarter, people:Math.round(record.people * scale), completed, pending, followup, referrals:completed + pending + followup};
+  });
+});
 
 function showPage() {
   const requested = location.hash.slice(1) || 'home';
@@ -575,34 +585,83 @@ function renderBars(target, labels, records, key, group) {
 function renderDashboard() {
   const county = $('#dashboard-county').value;
   const type = $('#dashboard-type').value;
-  const records = dashboardData.filter((record) => (county === 'all' || record.county === county) && (type === 'all' || record.type === type));
-  const people = sum(records, 'people');
+  const period = $('#dashboard-period').value;
+  const records = dashboardData.filter((record) =>
+    (county === 'all' || record.county === county) &&
+    (type === 'all' || record.type === type) &&
+    (period === 'all' || record.quarter === period)
+  );
+  const interactions = sum(records, 'people');
   const referrals = sum(records, 'referrals');
   const completed = sum(records, 'completed');
+  $('#dashboard-context').textContent = `Showing ${period === 'all' ? 'full year 2025' : `${period} 2025`} · ${county === 'all' ? 'all sample counties' : `${county} County`} · ${type === 'all' ? 'all support areas' : type}`;
   const metrics = [
-    ['People reached', people, 'Fictional individuals'],
-    ['Referrals planned', referrals, 'Across selected records'],
-    ['Connections completed', completed, 'Fictional referrals'],
-    ['Completion rate', referrals ? `${Math.round(completed / referrals * 100)}%` : '—', 'Completed / planned']
+    ['Support interactions', interactions, 'Not unique individuals', '↗'],
+    ['Referrals', referrals, 'All sample statuses', '◇'],
+    ['Completed referrals', completed, 'Of selected referrals', '✓'],
+    ['Completion rate', referrals ? `${Math.round(completed / referrals * 100)}%` : '—', 'Completed / all referrals', '%']
   ];
   const container = $('#dashboard-metrics');
   container.replaceChildren();
-  metrics.forEach(([label, value, note]) => {
+  metrics.forEach(([label, value, note, icon]) => {
     const card = document.createElement('div');
     card.className = 'panel metric';
     const title = document.createElement('span');
     title.textContent = label;
+    const marker = document.createElement('span');
+    marker.className = 'metric-icon';
+    marker.textContent = icon;
+    marker.setAttribute('aria-hidden', 'true');
     const number = document.createElement('strong');
     number.textContent = value;
     const detail = document.createElement('small');
     detail.textContent = note;
-    card.append(title, number, detail);
+    card.append(title, marker, number, detail);
     container.append(card);
   });
   renderBars('#needs-chart', ['Legal','Benefits','Transportation','Safety'], records, 'people', 'type');
   renderBars('#county-chart', ['Fulton','Cobb','Chatham','Bibb'], records, 'people', 'county');
+
+  const trend = $('#trend-chart');
+  trend.replaceChildren();
+  const quarters = period === 'all' ? dashboardQuarters : [period];
+  const quarterly = quarters.map((quarter) => ({quarter, value:sum(records.filter((record) => record.quarter === quarter), 'people')}));
+  const max = Math.max(1, ...quarterly.map((entry) => entry.value));
+  quarterly.forEach((entry) => {
+    const column = document.createElement('div');
+    column.className = 'trend-column';
+    const value = document.createElement('strong');
+    value.textContent = entry.value;
+    const track = document.createElement('div');
+    track.className = 'trend-track';
+    track.setAttribute('aria-hidden', 'true');
+    const bar = document.createElement('div');
+    bar.className = 'trend-bar';
+    bar.style.height = `${entry.value / max * 100}%`;
+    track.append(bar);
+    const label = document.createElement('span');
+    label.textContent = `${entry.quarter} 2025`;
+    column.append(value, track, label);
+    trend.append(column);
+  });
+
   const progress = $('#referral-chart');
   progress.replaceChildren();
+  const donut = document.createElement('div');
+  donut.className = 'referral-donut';
+  donut.setAttribute('aria-hidden', 'true');
+  const completedPercent = referrals ? completed / referrals * 100 : 0;
+  const pendingPercent = referrals ? sum(records, 'pending') / referrals * 100 : 0;
+  donut.style.background = referrals ? `conic-gradient(#4d8c72 0 ${completedPercent}%, #d7ad74 ${completedPercent}% ${completedPercent + pendingPercent}%, #a89bb8 ${completedPercent + pendingPercent}% 100%)` : '#e8ede8';
+  const donutCenter = document.createElement('div');
+  const donutNumber = document.createElement('strong');
+  donutNumber.textContent = referrals;
+  const donutLabel = document.createElement('span');
+  donutLabel.textContent = 'referrals';
+  donutCenter.append(donutNumber, donutLabel);
+  donut.append(donutCenter);
+  const legend = document.createElement('div');
+  legend.className = 'referral-legend';
   [['Completed','completed'],['Pending','pending'],['Follow-up needed','followup']].forEach(([label, key]) => {
     const row = document.createElement('div');
     row.className = 'progress-row';
@@ -614,9 +673,35 @@ function renderDashboard() {
     const number = document.createElement('strong');
     number.textContent = sum(records, key);
     row.append(name, number);
-    progress.append(row);
+    legend.append(row);
   });
+  progress.append(donut, legend);
+
+  const table = $('#dashboard-rows');
+  table.replaceChildren();
+  const groups = new Map();
+  records.forEach((record) => {
+    const key = `${record.county}|${record.type}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(record);
+  });
+  groups.forEach((group) => {
+    const groupReferrals = sum(group, 'referrals');
+    const groupCompleted = sum(group, 'completed');
+    const row = document.createElement('tr');
+    [group[0].county, group[0].type, sum(group, 'people'), groupReferrals, groupCompleted,
+      groupReferrals ? `${Math.round(groupCompleted / groupReferrals * 100)}%` : '—'].forEach((value) => {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    });
+    table.append(row);
+  });
+  $('#dashboard-empty').hidden = groups.size > 0;
 }
-$('#dashboard-county').addEventListener('change', renderDashboard);
-$('#dashboard-type').addEventListener('change', renderDashboard);
+['#dashboard-period', '#dashboard-county', '#dashboard-type'].forEach((selector) => $(selector).addEventListener('change', renderDashboard));
+$('#dashboard-reset').addEventListener('click', () => {
+  ['#dashboard-period', '#dashboard-county', '#dashboard-type'].forEach((selector) => { $(selector).value = 'all'; });
+  renderDashboard();
+});
 renderDashboard();
