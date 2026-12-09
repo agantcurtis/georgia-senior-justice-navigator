@@ -1,0 +1,338 @@
+'use strict';
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+const counties = `Appling,Atkinson,Bacon,Baker,Baldwin,Banks,Barrow,Bartow,Ben Hill,Berrien,Bibb,Bleckley,Brantley,Brooks,Bryan,Bulloch,Burke,Butts,Calhoun,Camden,Candler,Carroll,Catoosa,Charlton,Chatham,Chattahoochee,Chattooga,Cherokee,Clarke,Clay,Clayton,Clinch,Cobb,Coffee,Colquitt,Columbia,Cook,Coweta,Crawford,Crisp,Dade,Dawson,Decatur,DeKalb,Dodge,Dooly,Dougherty,Douglas,Early,Echols,Effingham,Elbert,Emanuel,Evans,Fannin,Fayette,Floyd,Forsyth,Franklin,Fulton,Gilmer,Glascock,Glynn,Gordon,Grady,Greene,Gwinnett,Habersham,Hall,Hancock,Haralson,Harris,Hart,Heard,Henry,Houston,Irwin,Jackson,Jasper,Jeff Davis,Jefferson,Jenkins,Johnson,Jones,Lamar,Lanier,Laurens,Lee,Liberty,Lincoln,Long,Lowndes,Lumpkin,Macon,Madison,Marion,McDuffie,McIntosh,Meriwether,Miller,Mitchell,Monroe,Montgomery,Morgan,Murray,Muscogee,Newton,Oconee,Oglethorpe,Paulding,Peach,Pickens,Pierce,Pike,Polk,Pulaski,Putnam,Quitman,Rabun,Randolph,Richmond,Rockdale,Schley,Screven,Seminole,Spalding,Stephens,Stewart,Sumter,Talbot,Taliaferro,Tattnall,Taylor,Telfair,Terrell,Thomas,Tift,Toombs,Towns,Treutlen,Troup,Turner,Twiggs,Union,Upson,Walker,Walton,Ware,Warren,Washington,Wayne,Webster,Wheeler,White,Whitfield,Wilcox,Wilkes,Wilkinson,Worth`.split(',');
+
+const resources = [
+  {tag:'AGING & LOCAL SERVICES', title:'Georgia Aging and Disability Resource Connection', description:'Connect with your local aging network for information about services, support at home, and help navigating options.', types:['aging','transportation','benefits'], phone:'1-866-552-4464', href:'https://aging.georgia.gov/programs-and-services/adrc/find-local-assistance', link:'Find local assistance'},
+  {tag:'TRANSPORTATION & ACCESS', title:'Ask about transportation and remote services', description:'Contact Georgia Aging to ask about local transportation, eligibility, phone appointments, and help accessing services. Options vary by county.', types:['transportation','aging'], phone:'1-866-552-4464', href:'https://aging.georgia.gov/programs-and-services/adrc/find-local-assistance', link:'Find your local agency'},
+  {tag:'LEGAL HELP', title:'Georgia Legal Aid', description:'Find legal assistance and learn how to apply. Eligibility and service areas vary; the directory can help you find an organization.', types:['legal'], phone:'404-389-9992', phoneLabel:'Georgia Senior Legal Aid: 404-389-9992', href:'https://www.georgialegalaid.org/find-legal-help', link:'Find legal help'},
+  {tag:'BENEFITS & INTAKE', title:'Georgia Division of Aging Services', description:'Get information about aging services, benefits counseling, and community support. Ask what documents are needed and whether help gathering them is available.', types:['benefits','aging'], phone:'1-866-552-4464', href:'https://aging.georgia.gov/', link:'Explore aging services'},
+  {tag:'SAFETY & REPORTING', title:'Report suspected elder abuse', description:'For an older adult living in the community, contact Adult Protective Services. Different reporting options apply to long-term care facilities.', types:['safety'], phone:'1-866-552-4464', phoneLabel:'1-866-552-4464, option 3', href:'https://georgia.gov/report-elder-abuse', link:'View reporting options'}
+];
+
+const localAgencies = {
+  Fulton: {title:'Atlanta Regional Area Agency on Aging', phone:'404-463-3333'},
+  Cobb: {title:'Atlanta Regional Area Agency on Aging', phone:'404-463-3333'},
+  Chatham: {title:'Coastal Georgia Area Agency on Aging', phone:'800-580-6860'},
+  Bibb: {title:'Middle Georgia Area Agency on Aging', phone:'888-548-1456'}
+};
+
+const cases = [
+  {id:'GSJN-1001', county:'Fulton', need:'Benefits & documents', status:'Open'},
+  {id:'GSJN-1002', county:'Bibb', need:'Financial safety', status:'In progress'},
+  {id:'GSJN-1003', county:'Chatham', need:'Transportation', status:'Follow-up'},
+  {id:'GSJN-1004', county:'Cobb', need:'Legal assistance', status:'Open'}
+];
+
+// Each fictional aggregate represents one county and support area.
+const dashboardData = [
+  {county:'Fulton', type:'Legal', people:32, referrals:25, completed:18, pending:5, followup:2},
+  {county:'Fulton', type:'Benefits', people:24, referrals:20, completed:14, pending:4, followup:2},
+  {county:'Fulton', type:'Transportation', people:16, referrals:15, completed:11, pending:3, followup:1},
+  {county:'Fulton', type:'Safety', people:8, referrals:7, completed:4, pending:2, followup:1},
+  {county:'Cobb', type:'Legal', people:18, referrals:14, completed:10, pending:3, followup:1},
+  {county:'Cobb', type:'Benefits', people:15, referrals:12, completed:8, pending:3, followup:1},
+  {county:'Cobb', type:'Transportation', people:13, referrals:11, completed:7, pending:3, followup:1},
+  {county:'Cobb', type:'Safety', people:6, referrals:5, completed:3, pending:1, followup:1},
+  {county:'Chatham', type:'Legal', people:12, referrals:10, completed:7, pending:2, followup:1},
+  {county:'Chatham', type:'Benefits', people:14, referrals:12, completed:8, pending:3, followup:1},
+  {county:'Chatham', type:'Transportation', people:17, referrals:15, completed:10, pending:4, followup:1},
+  {county:'Chatham', type:'Safety', people:5, referrals:4, completed:2, pending:1, followup:1},
+  {county:'Bibb', type:'Legal', people:10, referrals:8, completed:5, pending:2, followup:1},
+  {county:'Bibb', type:'Benefits', people:12, referrals:10, completed:7, pending:2, followup:1},
+  {county:'Bibb', type:'Transportation', people:13, referrals:11, completed:7, pending:3, followup:1},
+  {county:'Bibb', type:'Safety', people:7, referrals:6, completed:4, pending:1, followup:1}
+];
+
+function showPage() {
+  const requested = location.hash.slice(1) || 'home';
+  const page = document.getElementById(requested);
+  const valid = page && page.classList.contains('page');
+  const id = valid ? requested : 'home';
+  $$('.page').forEach((section) => { section.hidden = section.id !== id; });
+  $$('.navigation a').forEach((link) => {
+    const active = link.dataset.page === id;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  document.title = id === 'home' ? 'Georgia Senior Justice Navigator' : `${document.querySelector(`#${id} h1`).textContent} | Georgia Senior Justice Navigator`;
+}
+
+window.addEventListener('hashchange', () => {
+  showPage();
+  $('#main').focus({preventScroll:true});
+  window.scrollTo(0, 0);
+});
+showPage();
+$('.skip-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  $('#main').focus();
+});
+
+function announce(message) { $('#announcements').textContent = message; }
+function toggleSetting(button, className) {
+  const target = className === 'large-text' ? document.documentElement : document.body;
+  const enabled = target.classList.toggle(className);
+  button.setAttribute('aria-pressed', String(enabled));
+  announce(`${button.title}: ${enabled ? 'on' : 'off'}.`);
+}
+$('#text-size').addEventListener('click', (event) => toggleSetting(event.currentTarget, 'large-text'));
+$('#contrast').addEventListener('click', (event) => toggleSetting(event.currentTarget, 'high-contrast'));
+$('#read-page').addEventListener('click', () => {
+  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+    announce('Text-to-speech is not available in this browser.');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const visiblePage = $('.page:not([hidden])');
+  window.speechSynthesis.speak(new SpeechSynthesisUtterance(visiblePage.innerText));
+  announce('Reading the current page aloud.');
+});
+$('#stop-reading').addEventListener('click', () => {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  announce('Reading stopped.');
+});
+
+const countySelect = $('#county');
+countySelect.add(new Option('Choose a county', ''));
+counties.forEach((county) => countySelect.add(new Option(county, county)));
+
+function renderResources() {
+  const county = countySelect.value;
+  const type = $('#resource-type').value;
+  const matching = resources.filter((resource) => type === 'all' || resource.types.includes(type));
+  const agency = localAgencies[county];
+  if (agency && ['all','aging','transportation','benefits'].includes(type)) {
+    matching.unshift({
+      tag:'LOCAL AGING NETWORK', title:agency.title,
+      description:`Connect with the Area Agency on Aging serving ${county} County to ask about local services and eligibility.`,
+      phone:agency.phone, href:'https://aging.georgia.gov/programs-and-services/adrc/find-local-assistance', link:'View Georgia local assistance directory'
+    });
+  }
+  $('#resource-title').textContent = county ? `Starting points for ${county} County` : 'Statewide starting points';
+  $('#resource-count').textContent = `${matching.length} RESOURCES`;
+  const results = $('#resource-results');
+  results.replaceChildren();
+  matching.forEach((resource) => {
+    const article = document.createElement('article');
+    article.className = 'panel resource-card';
+    const tag = document.createElement('span');
+    tag.className = 'resource-tag';
+    tag.textContent = resource.tag;
+    const title = document.createElement('h3');
+    title.textContent = resource.title;
+    const description = document.createElement('p');
+    description.textContent = resource.description;
+    const actions = document.createElement('div');
+    actions.className = 'resource-actions';
+    const phone = document.createElement('a');
+    phone.href = `tel:${resource.phone.replaceAll('-', '')}`;
+    phone.textContent = `Call ${resource.phoneLabel || resource.phone}`;
+    const link = document.createElement('a');
+    link.href = resource.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = `${resource.link} ↗`;
+    actions.append(phone, link);
+    article.append(tag, title, description, actions);
+    results.append(article);
+  });
+}
+countySelect.addEventListener('change', renderResources);
+$('#resource-type').addEventListener('change', renderResources);
+renderResources();
+
+function addMessage(who, text) {
+  const message = document.createElement('div');
+  message.className = `message ${who}`;
+  const label = document.createElement('span');
+  label.className = 'message-label';
+  label.textContent = who === 'user' ? 'YOU' : 'NAVIGATOR';
+  const content = document.createElement('p');
+  content.textContent = text;
+  message.append(label, document.createElement('br'), content);
+  $('#chat-messages').append(message);
+  $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
+}
+
+function responseFor(text) {
+  const value = text.toLowerCase();
+  if (/\b(danger|emergency|911|hurt|violence)\b/.test(value)) return 'If someone is in immediate danger, call 911. This demonstration is not monitored and cannot contact emergency services.';
+  if (/\b(abus\w*|scam\w*|fraud\w*|stolen|steal\w*|exploit\w*|unsafe|safety|threat\w*|money missing)\b/.test(value)) return 'For a safety concern, visit Fraud & Safety for possible next steps. To report suspected abuse of an older adult living in the community, call 1-866-552-4464 and select option 3. If someone is in immediate danger, call 911.';
+  if (/\b(transport|transportation|ride|rides|bus|travel|car|appointment)\b/.test(value)) return 'For transportation, call Georgia Aging at 1-866-552-4464 and ask about options in your county. You can also ask whether a phone or virtual appointment is available. Visit Find Resources to learn more.';
+  if (/\b(lawyer|legal|law|court|eviction|attorney)\b/.test(value)) return 'Georgia Legal Aid can help you find legal assistance and explain eligibility. People 60 or older can call Georgia Senior Legal Aid at 404-389-9992. Visit Find Resources for their directory.';
+  if (/\b(benefit|benefits|medicaid|medicare|food|snap|income|application|paperwork|document|documents|intake)\b/.test(value)) return 'Georgia Aging can help you explore benefits and local support. Call 1-866-552-4464 and ask what documents you need, whether intake can happen by phone, and whether someone can help you gather paperwork.';
+  return 'I can help you find a starting point for legal help, transportation, benefits, documents, or safety. Try one of those topics, or call Georgia Aging at 1-866-552-4464 to speak with someone.';
+}
+
+function sendMessage(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return;
+  addMessage('user', trimmed);
+  addMessage('bot', responseFor(trimmed));
+  $('#chat-input').value = '';
+}
+$('#chat-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  sendMessage($('#chat-input').value);
+});
+$$('[data-prompt]').forEach((button) => button.addEventListener('click', () => sendMessage(button.dataset.prompt)));
+
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const voiceButton = $('#voice-input');
+if (!Recognition) {
+  voiceButton.disabled = true;
+  voiceButton.title = 'Voice input is not supported in this browser';
+  $('#voice-status').textContent = 'Voice input is not supported in this browser. You can type your question instead.';
+} else {
+  const recognition = new Recognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  voiceButton.addEventListener('click', () => {
+    try {
+      recognition.start();
+      voiceButton.disabled = true;
+      $('#voice-status').textContent = 'Listening… Your browser may send audio to its speech recognition provider.';
+    } catch (error) {
+      $('#voice-status').textContent = `Could not start voice input: ${error.message}`;
+    }
+  });
+  recognition.addEventListener('result', (event) => {
+    $('#chat-input').value = event.results[0][0].transcript;
+    $('#voice-status').textContent = 'Voice input captured. Review your message before sending.';
+    $('#chat-input').focus();
+  });
+  recognition.addEventListener('error', (event) => {
+    $('#voice-status').textContent = `Voice input could not be completed (${event.error}). You can type instead.`;
+  });
+  recognition.addEventListener('end', () => { voiceButton.disabled = false; });
+}
+
+$('#assessment-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const hasConcerns = $$('input[name="concern"]:checked').length > 0;
+  const result = $('#assessment-result');
+  result.innerHTML = `<h3>${hasConcerns ? 'Your concerns deserve attention.' : 'You can still reach out for support.'}</h3>
+    <p>This check-in cannot determine whether abuse or fraud has occurred. You do not need a score or proof to ask for help.</p>
+    <ul><li>If someone is in immediate danger, call <a href="tel:911">911</a>.</li>
+    <li>To report suspected abuse of an older adult living in the community, call <a href="tel:18665524464">1-866-552-4464</a>, then select option 3.</li>
+    <li>For suspected abuse in a long-term care facility, call <a href="tel:18008786442">1-800-878-6442</a>.</li>
+    <li>Read <a href="https://georgia.gov/report-elder-abuse" target="_blank" rel="noopener noreferrer">Georgia's reporting guidance ↗</a> for more options. Consider talking with someone you trust.</li></ul>`;
+  result.hidden = false;
+  result.focus();
+});
+
+function renderCases() {
+  const filter = $('#case-filter').value;
+  const rows = $('#case-rows');
+  rows.replaceChildren();
+  cases.filter((item) => filter === 'all' || item.status === filter).forEach((item) => {
+    const row = document.createElement('tr');
+    [item.id, item.county, item.need, item.status].forEach((value, index) => {
+      const cell = document.createElement('td');
+      if (index === 3) {
+        const status = document.createElement('span');
+        status.className = 'case-status';
+        status.textContent = value;
+        cell.append(status);
+      } else cell.textContent = value;
+      row.append(cell);
+    });
+    rows.append(row);
+  });
+}
+$('#case-filter').addEventListener('change', renderCases);
+renderCases();
+
+const sampleReferrals = [];
+$('#referral-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  sampleReferrals.unshift({caseId:$('#referral-case').value, service:$('#referral-service').value, method:$('#referral-method').value});
+  const list = $('#referral-list');
+  list.replaceChildren();
+  sampleReferrals.forEach((referral) => {
+    const item = document.createElement('div');
+    item.className = 'referral-item';
+    item.textContent = `${referral.caseId} · ${referral.service} · ${referral.method} · Planned (not sent)`;
+    list.append(item);
+  });
+  $('#referral-feedback').textContent = 'Sample referral added locally. No referral was sent.';
+});
+
+function sum(records, key) { return records.reduce((total, record) => total + record[key], 0); }
+function renderBars(target, labels, records, key, group) {
+  const values = labels.map((label) => ({label, value:sum(records.filter((record) => record[group] === label), key)}));
+  const max = Math.max(1, ...values.map((entry) => entry.value));
+  const container = $(target);
+  container.replaceChildren();
+  values.forEach((entry) => {
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    const label = document.createElement('span');
+    label.textContent = entry.label;
+    const track = document.createElement('div');
+    track.className = 'bar-track';
+    track.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('div');
+    fill.className = 'bar-fill';
+    fill.style.width = `${entry.value / max * 100}%`;
+    track.append(fill);
+    const value = document.createElement('span');
+    value.className = 'bar-value';
+    value.textContent = entry.value;
+    row.append(label, track, value);
+    container.append(row);
+  });
+}
+function renderDashboard() {
+  const county = $('#dashboard-county').value;
+  const type = $('#dashboard-type').value;
+  const records = dashboardData.filter((record) => (county === 'all' || record.county === county) && (type === 'all' || record.type === type));
+  const people = sum(records, 'people');
+  const referrals = sum(records, 'referrals');
+  const completed = sum(records, 'completed');
+  const metrics = [
+    ['People reached', people, 'Fictional individuals'],
+    ['Referrals planned', referrals, 'Across selected records'],
+    ['Connections completed', completed, 'Fictional referrals'],
+    ['Completion rate', referrals ? `${Math.round(completed / referrals * 100)}%` : '—', 'Completed / planned']
+  ];
+  const container = $('#dashboard-metrics');
+  container.replaceChildren();
+  metrics.forEach(([label, value, note]) => {
+    const card = document.createElement('div');
+    card.className = 'panel metric';
+    const title = document.createElement('span');
+    title.textContent = label;
+    const number = document.createElement('strong');
+    number.textContent = value;
+    const detail = document.createElement('small');
+    detail.textContent = note;
+    card.append(title, number, detail);
+    container.append(card);
+  });
+  renderBars('#needs-chart', ['Legal','Benefits','Transportation','Safety'], records, 'people', 'type');
+  renderBars('#county-chart', ['Fulton','Cobb','Chatham','Bibb'], records, 'people', 'county');
+  const progress = $('#referral-chart');
+  progress.replaceChildren();
+  [['Completed','completed'],['Pending','pending'],['Follow-up needed','followup']].forEach(([label, key]) => {
+    const row = document.createElement('div');
+    row.className = 'progress-row';
+    const name = document.createElement('span');
+    const dot = document.createElement('span');
+    dot.className = 'progress-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    name.append(dot, document.createTextNode(label));
+    const number = document.createElement('strong');
+    number.textContent = sum(records, key);
+    row.append(name, number);
+    progress.append(row);
+  });
+}
+$('#dashboard-county').addEventListener('change', renderDashboard);
+$('#dashboard-type').addEventListener('change', renderDashboard);
+renderDashboard();

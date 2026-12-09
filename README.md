@@ -1,0 +1,14 @@
+# Georgia Senior Justice Navigator
+
+A static, GitHub Pages-compatible demonstration of a resource navigator for older Georgians. Open `index.html` in a browser or serve the directory with `python3 -m http.server 8000`.
+
+The landing page uses a forest-green and sage identity, clear resource entry points, responsive cards, and wrapping mobile navigation. Accessibility controls provide larger text, high contrast, and browser-based read-aloud.
+
+## Prototype limitations
+
+- The navigator uses prewritten, keyword-based responses; it is not an AI service, a live navigator, or a substitute for professional advice. Browser voice recognition may send audio to the browser's speech provider.
+- Cases, referrals, and dashboard figures are fictional. Referrals are not sent, and workspace changes disappear when the page is refreshed. Do not enter real personal or sensitive information.
+- The county selector lists all 159 Georgia counties. Direct local aging agency contacts are included for Bibb, Chatham, Cobb, and Fulton; for other counties, use the linked statewide directory. Services and eligibility should be confirmed with providers.
+- The safety check-in is not a diagnosis or a report. Call 911 for immediate danger.
+
+Resource information is based on the [Georgia Division of Aging Services local assistance directory](https://aging.georgia.gov/programs-and-services/adrc/find-local-assistance), the [Georgia Department of Public Health agency directory](https://dph.georgia.gov/sfmnp-area-agencies-aging), [Georgia Legal Aid](https://www.georgialegalaid.org/find-legal-help), and [Georgia's elder abuse reporting guidance](https://georgia.gov/report-elder-abuse). Review contacts and eligibility before using the prototype in a public-facing program.
