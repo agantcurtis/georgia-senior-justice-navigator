@@ -15,11 +15,20 @@ const resources = [
   {tag:'SAFETY & REPORTING', title:'Report suspected elder abuse', description:'For an older adult living in the community, contact Adult Protective Services. Different reporting options apply to long-term care facilities.', types:['safety'], phone:'1-866-552-4464', phoneLabel:'1-866-552-4464, option 3', href:'https://georgia.gov/report-elder-abuse', link:'View reporting options'}
 ];
 
+const atlantaRegionalAgency = {
+  title:'Atlanta Regional Area Agency on Aging',
+  phone:'404-463-3333',
+  href:'https://aging.georgia.gov/locations/atlanta-regional-commission-area-agency-aging'
+};
 const localAgencies = {
   Fulton: {title:'Atlanta Regional Area Agency on Aging', phone:'404-463-3333'},
   Cobb: {title:'Atlanta Regional Area Agency on Aging', phone:'404-463-3333'},
   Chatham: {title:'Coastal Georgia Area Agency on Aging', phone:'800-580-6860'},
-  Bibb: {title:'Middle Georgia Area Agency on Aging', phone:'888-548-1456'}
+  Bibb: {title:'Middle Georgia Area Agency on Aging', phone:'888-548-1456'},
+  DeKalb: atlantaRegionalAgency,
+  Clayton: atlantaRegionalAgency,
+  Douglas: atlantaRegionalAgency,
+  Paulding: {title:'Northwest Georgia Area Agency on Aging', phone:'800-759-2963', href:'https://aging.georgia.gov/locations/northwest-georgia-area-agency-aging'}
 };
 
 const cases = [
@@ -122,7 +131,8 @@ function renderResources() {
     matching.unshift({
       tag:'LOCAL AGING NETWORK', title:agency.title,
       description:`Connect with the Area Agency on Aging serving ${county} County to ask about local services and eligibility.`,
-      phone:agency.phone, href:'https://aging.georgia.gov/programs-and-services/adrc/find-local-assistance', link:'View Georgia local assistance directory'
+      phone:agency.phone, href:agency.href || 'https://aging.georgia.gov/programs-and-services/adrc/find-local-assistance',
+      link:agency.href ? 'View local agency details' : 'View Georgia local assistance directory'
     });
   }
   $('#resource-title').textContent = county ? `Starting points for ${county} County` : 'Statewide starting points';
