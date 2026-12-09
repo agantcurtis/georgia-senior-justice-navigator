@@ -4,6 +4,8 @@ A static, GitHub Pages-compatible demonstration of a resource navigator for olde
 
 The landing page uses a forest-green and sage identity, clear resource entry points, responsive cards, and wrapping mobile navigation. Accessibility controls provide larger text, high contrast, and browser-based read-aloud.
 
+An optional, separate [Azure Functions intake API](api/README.md) can be configured for server-to-server Azure OpenAI demonstrations. It is not connected to the website and accepts fictional, predefined choices only.
+
 ## Prototype limitations
 
 - The navigator uses prewritten, keyword-based responses and a limited contextual follow-up; it is not an AI service, a live navigator, or a substitute for professional advice. It may not understand every question. Chat messages remain in the page until starting over or refreshing; browser voice recognition may send audio to the browser's speech provider.

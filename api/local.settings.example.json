@@ -1,0 +1,11 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "FUNCTIONS_REQUEST_BODY_SIZE_LIMIT": "4096",
+    "AZURE_OPENAI_ENDPOINT": "https://YOUR-RESOURCE.openai.azure.com/",
+    "AZURE_OPENAI_DEPLOYMENT": "YOUR-CHAT-MODEL-DEPLOYMENT",
+    "AZURE_OPENAI_API_VERSION": "2024-10-21"
+  }
+}
