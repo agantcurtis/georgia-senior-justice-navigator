@@ -13,12 +13,21 @@ const resources = [
   {tag:'SAFETY & REPORTING', title:'Report suspected elder abuse', description:'For an older adult living in the community, contact Adult Protective Services. Different reporting options apply to long-term care facilities.', types:['safety'], phone:'1-866-552-4464', phoneLabel:'1-866-552-4464, option 3', href:'https://georgia.gov/report-elder-abuse', link:'View reporting options'}
 ];
 
-const localAgencies = {
-  Fulton: {title:'Atlanta Regional Area Agency on Aging', phone:'404-463-3333'},
-  Cobb: {title:'Atlanta Regional Area Agency on Aging', phone:'404-463-3333'},
-  Chatham: {title:'Coastal Georgia Area Agency on Aging', phone:'800-580-6860'},
-  Bibb: {title:'Middle Georgia Area Agency on Aging', phone:'888-548-1456'}
-};
+// County service areas and contacts: Georgia Division of Aging Services local assistance directory.
+const agingRegions = [
+  {title:'Atlanta Regional Area Agency on Aging', phone:'404-463-3333', counties:'Cherokee,Clayton,Cobb,DeKalb,Douglas,Fayette,Fulton,Gwinnett,Henry,Rockdale'},
+  {title:'Central Savannah River Area Agency on Aging', phone:'888-922-4464', counties:'Burke,Columbia,Glascock,Hancock,Jefferson,Jenkins,Lincoln,McDuffie,Richmond,Screven,Taliaferro,Warren,Washington,Wilkes'},
+  {title:'Coastal Georgia Area Agency on Aging', phone:'800-580-6860', counties:'Bryan,Bulloch,Camden,Chatham,Effingham,Glynn,Liberty,Long,McIntosh'},
+  {title:'Legacy Link Area Agency on Aging', phone:'855-266-4283', counties:'Banks,Dawson,Forsyth,Franklin,Habersham,Hall,Hart,Lumpkin,Rabun,Stephens,Towns,Union,White'},
+  {title:'Heart of Georgia Altamaha Area Agency on Aging', phone:'888-367-9913', counties:'Appling,Bleckley,Candler,Dodge,Emanuel,Evans,Jeff Davis,Johnson,Laurens,Montgomery,Tattnall,Telfair,Toombs,Treutlen,Wayne,Wheeler,Wilcox'},
+  {title:'Middle Georgia Area Agency on Aging', phone:'888-548-1456', counties:'Baldwin,Bibb,Crawford,Houston,Jones,Monroe,Peach,Pulaski,Putnam,Twiggs,Wilkinson'},
+  {title:'Northeast Georgia Area Agency on Aging', phone:'706-369-5650', counties:'Barrow,Clarke,Elbert,Greene,Jackson,Jasper,Madison,Morgan,Newton,Oconee,Oglethorpe,Walton'},
+  {title:'Northwest Georgia Area Agency on Aging', phone:'800-759-2963', counties:'Bartow,Catoosa,Chattooga,Dade,Fannin,Floyd,Gilmer,Gordon,Haralson,Murray,Paulding,Pickens,Polk,Walker,Whitfield'},
+  {title:'River Valley Area Agency on Aging', phone:'800-615-4379', counties:'Chattahoochee,Clay,Crisp,Dooly,Harris,Macon,Marion,Muscogee,Quitman,Randolph,Schley,Stewart,Sumter,Talbot,Taylor,Webster'},
+  {title:'Southern Georgia Area Agency on Aging', phone:'888-732-4464', counties:'Atkinson,Bacon,Ben Hill,Berrien,Brantley,Brooks,Charlton,Clinch,Coffee,Cook,Echols,Irwin,Lanier,Lowndes,Pierce,Tift,Turner,Ware'},
+  {title:'Southwest Georgia Council on Aging', phone:'800-282-6612', counties:'Baker,Calhoun,Colquitt,Decatur,Dougherty,Early,Grady,Lee,Miller,Mitchell,Seminole,Terrell,Thomas,Worth'},
+  {title:'Three Rivers Area Agency on Aging', phone:'866-854-5652', counties:'Butts,Carroll,Coweta,Heard,Lamar,Meriwether,Pike,Spalding,Troup,Upson'}
+].map((region) => ({...region, counties:region.counties.split(',')}));
 
 const cases = [
   {id:'GSJN-1001', county:'Fulton', need:'Benefits & documents', status:'Open'},
@@ -105,7 +114,7 @@ function renderResources() {
   const county = countySelect.value;
   const type = $('#resource-type').value;
   const matching = resources.filter((resource) => type === 'all' || resource.types.includes(type));
-  const agency = localAgencies[county];
+  const agency = agingRegions.find((region) => region.counties.includes(county));
   if (agency && ['all','aging','transportation','benefits'].includes(type)) {
     matching.unshift({
       tag:'LOCAL AGING NETWORK', title:agency.title,
@@ -122,7 +131,7 @@ function renderResources() {
     article.className = 'panel resource-card';
     const tag = document.createElement('span');
     tag.className = 'resource-tag';
-    tag.textContent = resource.tag;
+    tag.textContent = resource.tag === 'LOCAL AGING NETWORK' ? resource.tag : `STATEWIDE · ${resource.tag}`;
     const title = document.createElement('h3');
     title.textContent = resource.title;
     const description = document.createElement('p');
