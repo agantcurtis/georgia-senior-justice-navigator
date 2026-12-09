@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#183c3b">
   <meta name="description" content="A demonstration of a simpler path to support for older Georgians.">
+  <meta name="intake-gateway" content="">
   <title>Georgia Senior Justice Navigator</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23204d46'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36' fill='white'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="intake.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -46,6 +48,7 @@
       <p class="nav-label workspace-label">WORKSPACE</p>
       <nav class="navigation" aria-label="Navigator workspace">
         <a href="#cases" data-page="cases"><span aria-hidden="true">▱</span> Case Management</a>
+        <a href="#intake" data-page="intake"><span aria-hidden="true">✧</span> Intake &amp; Triage</a>
         <a href="#dashboard" data-page="dashboard"><span aria-hidden="true">▥</span> Impact Dashboard</a>
       </nav>
       <div class="sidebar-help">
@@ -202,6 +205,35 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <section id="intake" class="page" hidden>
+        <div class="inner-heading"><p class="eyebrow">NAVIGATOR WORKSPACE · DEMONSTRATION</p><h1>Intake and triage.</h1><p>Explore possible support areas for a fictional situation. A navigator must review every suggestion.</p></div>
+        <div class="emergency"><strong>Immediate danger?</strong> Call <a href="tel:911">911</a>. This tool is not monitored and cannot contact emergency services.</div>
+        <div class="notice"><strong>Fictional choices only.</strong> Do not enter real names, contact details, health information, or other sensitive information. This is not a risk assessment, legal or medical advice, or a referral. Nothing is saved to a case or sent to a provider.</div>
+        <div class="intake-layout">
+          <div class="panel intake-panel">
+            <form id="intake-form">
+              <fieldset class="intake-question"><legend>Is someone in immediate danger?</legend><p>Select an answer before continuing. If yes, call 911.</p><div class="fraud-options"><label><input type="radio" name="immediate-danger" value="yes" required> Yes</label><label><input type="radio" name="immediate-danger" value="no"> No</label></div></fieldset>
+              <fieldset class="intake-question"><legend>What support might be needed?</legend><p>Select all that apply for the fictional situation.</p><div class="intake-choices">
+                <label><input type="checkbox" name="concern" value="food"> Food</label>
+                <label><input type="checkbox" name="concern" value="housing"> Housing</label>
+                <label><input type="checkbox" name="concern" value="transportation"> Transportation</label>
+                <label><input type="checkbox" name="concern" value="healthcare_access"> Access to health care</label>
+                <label><input type="checkbox" name="concern" value="insurance"> Insurance</label>
+                <label><input type="checkbox" name="concern" value="legal_questions"> Legal questions</label>
+                <label><input type="checkbox" name="concern" value="financial_safety"> Financial safety</label>
+                <label><input type="checkbox" name="concern" value="social_isolation"> Social connection</label>
+                <label><input type="checkbox" name="concern" value="caregiver_support"> Caregiver support</label>
+              </div></fieldset>
+              <label class="intake-consent"><input type="checkbox" id="intake-consent"> I understand that, if I request AI suggestions, these fictional choices will be sent to a configured gateway and Azure OpenAI for processing.</label>
+              <div class="fraud-actions"><button class="button button-primary" type="submit" id="intake-submit">Review intake →</button><button class="button button-outline" type="reset">Start over</button></div>
+              <p id="intake-status" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+          <aside class="panel tips-panel"><p class="eyebrow">HOW IT WORKS</p><h2>Human review comes first.</h2><p>With a separately configured authenticated gateway, AI can suggest support areas from predefined choices. Suggestions can be incomplete or wrong.</p><p>The navigator must review the choices and starting points. No priority, eligibility, diagnosis, or urgency is determined.</p><p id="intake-availability"></p><a href="#resources" data-page="resources" class="text-link">Browse resources without AI →</a></aside>
+        </div>
+        <div id="intake-result" class="assessment-result" hidden tabindex="-1"></div>
       </section>
 
       <section id="dashboard" class="page" hidden>
