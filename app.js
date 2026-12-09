@@ -10,6 +10,8 @@ const resources = [
   {tag:'TRANSPORTATION & ACCESS', title:'Ask about transportation and remote services', description:'Contact Georgia Aging to ask about local transportation, eligibility, phone appointments, and help accessing services. Options vary by county.', types:['transportation','aging'], phone:'1-866-552-4464', href:'https://aging.georgia.gov/programs-and-services/adrc/find-local-assistance', link:'Find your local agency'},
   {tag:'LEGAL HELP', title:'Georgia Legal Aid', description:'Find legal assistance and learn how to apply. Eligibility and service areas vary; the directory can help you find an organization.', types:['legal'], phone:'404-389-9992', phoneLabel:'Georgia Senior Legal Aid: 404-389-9992', href:'https://www.georgialegalaid.org/find-legal-help', link:'Find legal help'},
   {tag:'BENEFITS & INTAKE', title:'Georgia Division of Aging Services', description:'Get information about aging services, benefits counseling, and community support. Ask what documents are needed and whether help gathering them is available.', types:['benefits','aging'], phone:'1-866-552-4464', href:'https://aging.georgia.gov/', link:'Explore aging services'},
+  {tag:'BENEFITS & INTAKE', title:'Georgia Gateway', description:'Learn how to apply for or manage public assistance, including SNAP and Medicaid. Program eligibility varies.', types:['benefits'], href:'https://georgia.gov/georgia-gateway', link:'Learn about Georgia Gateway'},
+  {tag:'HEALTH CARE', title:'Find a health center', description:'Search the HRSA directory for federally funded health centers by city, state, or ZIP code. Contact the center about services, availability, and costs.', types:['healthcare'], href:'https://findahealthcenter.hrsa.gov/', link:'Find a health center'},
   {tag:'SAFETY & REPORTING', title:'Report suspected elder abuse', description:'For an older adult living in the community, contact Adult Protective Services. Different reporting options apply to long-term care facilities.', types:['safety'], phone:'1-866-552-4464', phoneLabel:'1-866-552-4464, option 3', href:'https://georgia.gov/report-elder-abuse', link:'View reporting options'}
 ];
 
@@ -139,15 +141,18 @@ function renderResources() {
     description.textContent = resource.description;
     const actions = document.createElement('div');
     actions.className = 'resource-actions';
-    const phone = document.createElement('a');
-    phone.href = `tel:${resource.phone.replaceAll('-', '')}`;
-    phone.textContent = `Call ${resource.phoneLabel || resource.phone}`;
+    if (resource.phone) {
+      const phone = document.createElement('a');
+      phone.href = `tel:${resource.phone.replaceAll('-', '')}`;
+      phone.textContent = `Call ${resource.phoneLabel || resource.phone}`;
+      actions.append(phone);
+    }
     const link = document.createElement('a');
     link.href = resource.href;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = `${resource.link} ↗`;
-    actions.append(phone, link);
+    actions.append(link);
     article.append(tag, title, description, actions);
     results.append(article);
   });
@@ -401,12 +406,21 @@ $('#assessment-form').addEventListener('submit', (event) => {
   result.focus();
 });
 
+const serviceAreas = [
+  {id:'benefits', label:'Benefits', referral:'Benefits and documentation', resource:resources.find((item) => item.title === 'Georgia Gateway')},
+  {id:'legal', label:'Legal', referral:'Legal assistance', resource:resources.find((item) => item.title === 'Georgia Legal Aid')},
+  {id:'healthcare', label:'Healthcare', referral:'Healthcare', resource:resources.find((item) => item.title === 'Find a health center')},
+  {id:'social', label:'Social & aging services', referral:'Local aging services', resource:resources.find((item) => item.title === 'Georgia Aging and Disability Resource Connection')}
+];
+const primaryNeedAreas = {'Benefits & documents':'benefits', 'Legal assistance':'legal', Healthcare:'healthcare', 'Local aging services':'social'};
+
 let selectedCase = cases[0];
 let nextCaseNumber = 1005;
 cases.forEach((item) => {
   item.followup = '';
   item.tasks = [];
   item.referrals = [];
+  item.needs = primaryNeedAreas[item.need] ? [primaryNeedAreas[item.need]] : [];
 });
 
 $('#case-county').add(new Option('Choose a county', ''));
@@ -466,8 +480,50 @@ function renderCaseDetail() {
   $('#case-detail-summary').textContent = `${selectedCase.county} County · ${selectedCase.need}`;
   $('#case-status').value = selectedCase.status;
   $('#case-followup').value = selectedCase.followup;
+  renderServiceNeeds();
   renderTasks();
   renderReferrals();
+}
+
+function renderServiceNeeds() {
+  const container = $('#service-needs');
+  container.replaceChildren();
+  serviceAreas.forEach((area) => {
+    const card = document.createElement('div');
+    card.className = 'service-card';
+    const label = document.createElement('label');
+    label.className = 'service-label';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = selectedCase.needs.includes(area.id);
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) selectedCase.needs.push(area.id);
+      else selectedCase.needs = selectedCase.needs.filter((id) => id !== area.id);
+      announce(`${area.label} ${checkbox.checked ? 'added to' : 'removed from'} sample needs.`);
+    });
+    label.append(checkbox, document.createTextNode(area.label));
+    const matching = selectedCase.referrals.filter((referral) => referral.service === area.referral);
+    const summary = document.createElement('p');
+    const counts = ['Planned (not sent)', 'Follow-up needed', 'Completed'].map((status) =>
+      matching.filter((referral) => referral.status === status).length
+    );
+    summary.textContent = matching.length ? `${counts[0]} planned · ${counts[1]} follow-up · ${counts[2]} completed` : 'No sample referrals planned';
+    const resource = document.createElement('a');
+    resource.href = area.resource.href;
+    resource.target = '_blank';
+    resource.rel = 'noopener noreferrer';
+    resource.textContent = `${area.resource.link} ↗`;
+    const plan = document.createElement('button');
+    plan.type = 'button';
+    plan.className = 'service-plan';
+    plan.textContent = `Plan ${area.label} referral`;
+    plan.addEventListener('click', () => {
+      $('#referral-service').value = area.referral;
+      $('#referral-service').focus();
+    });
+    card.append(label, summary, resource, plan);
+    container.append(card);
+  });
 }
 
 function renderTasks() {
@@ -516,6 +572,7 @@ function renderReferrals() {
     select.value = referral.status;
     select.addEventListener('change', () => {
       referral.status = select.value;
+      renderServiceNeeds();
       announce(`Sample referral marked ${select.value}. No referral was sent.`);
     });
     label.append(select);
@@ -530,7 +587,8 @@ $('#case-form').addEventListener('submit', (event) => {
   event.preventDefault();
   selectedCase = {
     id:`GSJN-${nextCaseNumber++}`, county:$('#case-county').value, need:$('#case-need').value,
-    status:'Open', followup:'', tasks:[], referrals:[]
+    status:'Open', followup:'', tasks:[], referrals:[],
+    needs:primaryNeedAreas[$('#case-need').value] ? [primaryNeedAreas[$('#case-need').value]] : []
   };
   cases.push(selectedCase);
   $('#case-filter').value = 'all';
@@ -559,6 +617,9 @@ $('#referral-form').addEventListener('submit', (event) => {
   selectedCase.referrals.unshift({
     service:$('#referral-service').value, method:$('#referral-method').value, status:'Planned (not sent)'
   });
+  const area = serviceAreas.find((item) => item.referral === $('#referral-service').value);
+  if (area && !selectedCase.needs.includes(area.id)) selectedCase.needs.push(area.id);
+  renderServiceNeeds();
   renderReferrals();
   $('#referral-feedback').textContent = `Sample referral added to ${selectedCase.id}. No referral was sent.`;
 });

@@ -89,7 +89,7 @@
 
       <section id="resources" class="page" hidden>
         <div class="inner-heading"><p class="eyebrow">CONNECTION STARTS HERE</p><h1>Find support in Georgia.</h1><p>Start with trusted statewide services that can connect you to help in your community.</p></div>
-        <div class="panel filter-panel"><div><label for="county">Your Georgia county</label><select id="county"></select></div><div><label for="resource-type">What are you looking for?</label><select id="resource-type"><option value="all">All types of support</option><option value="aging">Aging &amp; local services</option><option value="transportation">Transportation</option><option value="legal">Legal help</option><option value="benefits">Benefits &amp; intake</option><option value="safety">Safety &amp; reporting</option></select></div></div>
+        <div class="panel filter-panel"><div><label for="county">Your Georgia county</label><select id="county"></select></div><div><label for="resource-type">What are you looking for?</label><select id="resource-type"><option value="all">All types of support</option><option value="aging">Aging &amp; local services</option><option value="transportation">Transportation</option><option value="legal">Legal help</option><option value="benefits">Benefits &amp; intake</option><option value="healthcare">Health care</option><option value="safety">Safety &amp; reporting</option></select></div></div>
         <div class="resource-summary"><div><p class="eyebrow">YOUR STARTING POINTS</p><h2 id="resource-title">Resources for Georgia</h2><p>Local contacts are included for select counties; the statewide directory covers all Georgia counties. Availability and eligibility vary.</p></div><span id="resource-count" class="count-pill"></span></div>
         <div id="resource-results" class="resource-grid"></div>
         <div class="notice"><strong>Need a ride or help with paperwork?</strong> Ask the Aging and Disability Resource Connection about transportation, remote intake, and assistance gathering documents when you call. Services vary by location.</div>
@@ -146,7 +146,8 @@
 
       <section id="cases" class="page" hidden>
         <div class="inner-heading"><p class="eyebrow">NAVIGATOR WORKSPACE</p><h1>Case management.</h1><p>See how a navigator could coordinate support across a person's journey.</p></div>
-        <div class="notice"><strong>Sample workspace:</strong> Use fictional information only. Changes stay on this page and disappear on refresh; they are not saved or shared. Referrals are not sent, and follow-ups are not reminders. This is not a secure case-management system.</div>
+        <div class="notice"><strong>Sample workspace:</strong> Use fictional information only; do not enter real names, contact details, or health information. Changes stay on this page and disappear on refresh; they are not saved or shared. Referrals are not sent, and follow-ups are not reminders. This is not a secure case-management system. For an emergency, call <a href="tel:911">911</a>.</div>
+        <ol class="workflow-steps" aria-label="Sample coordination workflow"><li><strong>1. Intake</strong><span>Select or add a case</span></li><li><strong>2. Explore</strong><span>Choose needs and resources</span></li><li><strong>3. Plan</strong><span>Add sample referrals</span></li><li><strong>4. Follow up</strong><span>Track progress and tasks</span></li></ol>
         <div class="workspace-grid">
           <div class="panel">
             <div class="panel-title"><div><p class="eyebrow">DEMONSTRATION DATA</p><h2>Sample cases</h2></div><span class="count-pill" id="case-count"></span></div>
@@ -162,7 +163,7 @@
             <p>Choose a county and a primary need to create a sample case.</p>
             <form id="case-form">
               <label for="case-county">County</label><select id="case-county" required></select>
-              <label for="case-need">Primary need</label><select id="case-need"><option>Benefits &amp; documents</option><option>Financial safety</option><option>Transportation</option><option>Legal assistance</option><option>Local aging services</option></select>
+              <label for="case-need">Primary need</label><select id="case-need"><option>Benefits &amp; documents</option><option>Financial safety</option><option>Transportation</option><option>Legal assistance</option><option>Healthcare</option><option>Local aging services</option></select>
               <button class="button button-primary" type="submit">Add sample case →</button>
             </form>
             <p id="case-feedback" class="form-hint" role="status"></p>
@@ -170,6 +171,10 @@
         </div>
         <div class="panel case-detail" id="case-detail">
           <div class="panel-title"><div><p class="eyebrow">SELECTED CASE WORKSPACE</p><h2 id="case-detail-title" tabindex="-1"></h2><p id="case-detail-summary"></p></div><span class="count-pill">FICTIONAL CASE</span></div>
+          <div class="service-workflow">
+            <h3>Coordinate across services</h3><p>Select the sample needs, explore starting points, and plan a referral for each area. Availability and eligibility vary; search directories for the case's county. Unchecking a need does not remove its referral activity.</p>
+            <fieldset><legend class="sr-only">Sample support needs</legend><div id="service-needs" class="service-grid"></div></fieldset>
+          </div>
           <div class="case-detail-grid">
             <div>
               <form id="case-update-form" class="workspace-form">
@@ -188,12 +193,12 @@
             <div>
               <form id="referral-form" class="workspace-form">
                 <h3>Plan a connection</h3><p>Add a sample referral for the selected case. Nothing will be sent.</p>
-                <label for="referral-service">Support needed</label><select id="referral-service"><option>Local aging services</option><option>Transportation</option><option>Legal assistance</option><option>Benefits and documentation</option><option>Safety support</option></select>
+                <label for="referral-service">Support needed</label><select id="referral-service"><option>Local aging services</option><option>Transportation</option><option>Legal assistance</option><option>Benefits and documentation</option><option>Healthcare</option><option>Safety support</option></select>
                 <label for="referral-method">Preferred connection</label><select id="referral-method"><option>Phone call</option><option>Remote intake</option><option>In-person visit</option></select>
                 <button class="button button-primary" type="submit">Add sample referral →</button>
               </form>
               <p id="referral-feedback" class="form-hint" role="status"></p>
-              <div class="workspace-section"><h3>Referral activity</h3><div id="referral-list"></div></div>
+              <div class="workspace-section"><h3>Referral activity</h3><p>All progress is illustrative; “completed” does not indicate a real connection.</p><div id="referral-list"></div></div>
             </div>
           </div>
         </div>
