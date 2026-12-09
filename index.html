@@ -121,8 +121,57 @@
 
       <section id="cases" class="page" hidden>
         <div class="inner-heading"><p class="eyebrow">NAVIGATOR WORKSPACE</p><h1>Case management.</h1><p>See how a navigator could coordinate support across a person's journey.</p></div>
-        <div class="notice"><strong>Sample workspace:</strong> All cases and referrals are fictional. Changes are held only in this browser tab and disappear on refresh. Do not enter real personal information. No referral is sent.</div>
-        <div class="workspace-grid"><div class="panel"><div class="panel-title"><div><p class="eyebrow">DEMONSTRATION DATA</p><h2>Sample cases</h2></div><label class="filter-label">Status <select id="case-filter"><option value="all">All statuses</option><option>Open</option><option>In progress</option><option>Follow-up</option></select></label></div><div class="table-wrap"><table><thead><tr><th scope="col">Case</th><th scope="col">County</th><th scope="col">Need</th><th scope="col">Status</th></tr></thead><tbody id="case-rows"></tbody></table></div></div><div class="panel referral-panel"><p class="eyebrow">SAMPLE REFERRAL</p><h2>Plan a connection</h2><p>Practice coordinating a next step for a fictional case.</p><form id="referral-form"><label for="referral-case">Sample case</label><select id="referral-case"><option value="GSJN-1001">GSJN-1001 · Fulton</option><option value="GSJN-1002">GSJN-1002 · Bibb</option><option value="GSJN-1003">GSJN-1003 · Chatham</option><option value="GSJN-1004">GSJN-1004 · Cobb</option></select><label for="referral-service">Support needed</label><select id="referral-service"><option>Local aging services</option><option>Transportation</option><option>Legal assistance</option><option>Benefits and documentation</option><option>Safety support</option></select><label for="referral-method">Preferred connection</label><select id="referral-method"><option>Phone call</option><option>Remote intake</option><option>In-person visit</option></select><button class="button button-primary" type="submit">Add sample referral →</button></form><p id="referral-feedback" class="form-hint" role="status"></p></div></div><div class="panel referrals-list"><div class="panel-title"><div><p class="eyebrow">COORDINATION</p><h2>Sample referral activity</h2></div><span class="count-pill">THIS SESSION</span></div><div id="referral-list"><p>No sample referrals yet. Use the form above to add one.</p></div></div>
+        <div class="notice"><strong>Sample workspace:</strong> Use fictional information only. Changes stay on this page and disappear on refresh; they are not saved or shared. Referrals are not sent, and follow-ups are not reminders. This is not a secure case-management system.</div>
+        <div class="workspace-grid">
+          <div class="panel">
+            <div class="panel-title"><div><p class="eyebrow">DEMONSTRATION DATA</p><h2>Sample cases</h2></div><span class="count-pill" id="case-count"></span></div>
+            <div class="case-filters">
+              <label for="case-search">Find a case or county<input id="case-search" type="search" placeholder="Case ID or county"></label>
+              <label for="case-filter">Status<select id="case-filter"><option value="all">All statuses</option><option>Open</option><option>In progress</option><option>Follow-up</option><option>Closed</option></select></label>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Case</th><th scope="col">County</th><th scope="col">Need</th><th scope="col">Status</th></tr></thead><tbody id="case-rows"></tbody></table></div>
+            <p id="case-empty" hidden>No cases match these filters.</p>
+          </div>
+          <div class="panel workspace-form">
+            <p class="eyebrow">SAMPLE INTAKE</p><h2>Add a fictional case</h2>
+            <p>Choose a county and a primary need to create a sample case.</p>
+            <form id="case-form">
+              <label for="case-county">County</label><select id="case-county" required></select>
+              <label for="case-need">Primary need</label><select id="case-need"><option>Benefits &amp; documents</option><option>Financial safety</option><option>Transportation</option><option>Legal assistance</option><option>Local aging services</option></select>
+              <button class="button button-primary" type="submit">Add sample case →</button>
+            </form>
+            <p id="case-feedback" class="form-hint" role="status"></p>
+          </div>
+        </div>
+        <div class="panel case-detail" id="case-detail">
+          <div class="panel-title"><div><p class="eyebrow">SELECTED CASE WORKSPACE</p><h2 id="case-detail-title" tabindex="-1"></h2><p id="case-detail-summary"></p></div><span class="count-pill">FICTIONAL CASE</span></div>
+          <div class="case-detail-grid">
+            <div>
+              <form id="case-update-form" class="workspace-form">
+                <h3>Case progress</h3>
+                <label for="case-status">Status</label><select id="case-status"><option>Open</option><option>In progress</option><option>Follow-up</option><option>Closed</option></select>
+                <label for="case-followup">Follow-up date <span class="optional">(optional)</span></label><input id="case-followup" type="date">
+                <button class="button button-outline" type="submit">Save progress</button>
+              </form>
+              <p id="case-update-feedback" class="form-hint" role="status"></p>
+              <div class="workspace-section">
+                <h3>Follow-up tasks</h3><p>Track sample next steps for this case.</p>
+                <form id="task-form" class="inline-form"><label class="sr-only" for="task-type">Sample task</label><select id="task-type"><option>Contact local agency</option><option>Check referral progress</option><option>Review eligibility</option><option>Follow up on documents</option><option>Schedule a check-in</option></select><button class="button button-outline" type="submit">Add task</button></form>
+                <div id="task-list"></div>
+              </div>
+            </div>
+            <div>
+              <form id="referral-form" class="workspace-form">
+                <h3>Plan a connection</h3><p>Add a sample referral for the selected case. Nothing will be sent.</p>
+                <label for="referral-service">Support needed</label><select id="referral-service"><option>Local aging services</option><option>Transportation</option><option>Legal assistance</option><option>Benefits and documentation</option><option>Safety support</option></select>
+                <label for="referral-method">Preferred connection</label><select id="referral-method"><option>Phone call</option><option>Remote intake</option><option>In-person visit</option></select>
+                <button class="button button-primary" type="submit">Add sample referral →</button>
+              </form>
+              <p id="referral-feedback" class="form-hint" role="status"></p>
+              <div class="workspace-section"><h3>Referral activity</h3><div id="referral-list"></div></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="dashboard" class="page" hidden>
