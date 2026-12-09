@@ -383,15 +383,49 @@ $('#assessment-form').addEventListener('submit', (event) => {
   result.focus();
 });
 
+let selectedCase = cases[0];
+let nextCaseNumber = 1005;
+cases.forEach((item) => {
+  item.followup = '';
+  item.tasks = [];
+  item.referrals = [];
+});
+
+$('#case-county').add(new Option('Choose a county', ''));
+counties.forEach((county) => $('#case-county').add(new Option(county, county)));
+
 function renderCases() {
   const filter = $('#case-filter').value;
+  const search = $('#case-search').value.trim().toLowerCase();
+  const matching = cases.filter((item) =>
+    (filter === 'all' || item.status === filter) &&
+    `${item.id} ${item.county}`.toLowerCase().includes(search)
+  );
   const rows = $('#case-rows');
   rows.replaceChildren();
-  cases.filter((item) => filter === 'all' || item.status === filter).forEach((item) => {
+  $('#case-count').textContent = `${matching.length} OF ${cases.length} CASES`;
+  $('#case-empty').hidden = matching.length > 0;
+  matching.forEach((item) => {
     const row = document.createElement('tr');
-    [item.id, item.county, item.need, item.status].forEach((value, index) => {
+    const caseCell = document.createElement('td');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'case-select';
+    button.textContent = item.id;
+    button.setAttribute('aria-pressed', String(item === selectedCase));
+    button.setAttribute('aria-label', `${item.id}, ${item.county}: select case`);
+    button.addEventListener('click', () => {
+      selectedCase = item;
+      clearWorkspaceFeedback();
+      renderCases();
+      renderCaseDetail();
+      $('#case-detail-title').focus();
+    });
+    caseCell.append(button);
+    row.append(caseCell);
+    [item.county, item.need, item.status].forEach((value, index) => {
       const cell = document.createElement('td');
-      if (index === 3) {
+      if (index === 2) {
         const status = document.createElement('span');
         status.className = 'case-status';
         status.textContent = value;
@@ -402,23 +436,116 @@ function renderCases() {
     rows.append(row);
   });
 }
-$('#case-filter').addEventListener('change', renderCases);
-renderCases();
 
-const sampleReferrals = [];
-$('#referral-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  sampleReferrals.unshift({caseId:$('#referral-case').value, service:$('#referral-service').value, method:$('#referral-method').value});
+function clearWorkspaceFeedback() {
+  $('#case-feedback').textContent = '';
+  $('#case-update-feedback').textContent = '';
+  $('#referral-feedback').textContent = '';
+}
+
+function renderCaseDetail() {
+  $('#case-detail-title').textContent = selectedCase.id;
+  $('#case-detail-summary').textContent = `${selectedCase.county} County · ${selectedCase.need}`;
+  $('#case-status').value = selectedCase.status;
+  $('#case-followup').value = selectedCase.followup;
+  renderTasks();
+  renderReferrals();
+}
+
+function renderTasks() {
+  const list = $('#task-list');
+  list.replaceChildren();
+  if (!selectedCase.tasks.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'No sample tasks yet.';
+    list.append(empty);
+    return;
+  }
+  selectedCase.tasks.forEach((task) => {
+    const label = document.createElement('label');
+    label.className = 'task-item';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = task.done;
+    checkbox.addEventListener('change', () => {
+      task.done = checkbox.checked;
+      announce(`${task.name} marked ${task.done ? 'complete' : 'not complete'}.`);
+    });
+    label.append(checkbox, document.createTextNode(task.name));
+    list.append(label);
+  });
+}
+
+function renderReferrals() {
   const list = $('#referral-list');
   list.replaceChildren();
-  sampleReferrals.forEach((referral) => {
+  if (!selectedCase.referrals.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'No sample referrals yet.';
+    list.append(empty);
+    return;
+  }
+  selectedCase.referrals.forEach((referral, index) => {
     const item = document.createElement('div');
     item.className = 'referral-item';
-    item.textContent = `${referral.caseId} · ${referral.service} · ${referral.method} · Planned (not sent)`;
+    const description = document.createElement('strong');
+    description.textContent = `${referral.service} · ${referral.method}`;
+    const label = document.createElement('label');
+    label.textContent = 'Sample progress';
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', `Progress for ${referral.service} referral ${index + 1}`);
+    ['Planned (not sent)', 'Follow-up needed', 'Completed'].forEach((status) => select.add(new Option(status, status)));
+    select.value = referral.status;
+    select.addEventListener('change', () => {
+      referral.status = select.value;
+      announce(`Sample referral marked ${select.value}. No referral was sent.`);
+    });
+    label.append(select);
+    item.append(description, label);
     list.append(item);
   });
-  $('#referral-feedback').textContent = 'Sample referral added locally. No referral was sent.';
+}
+
+$('#case-filter').addEventListener('change', renderCases);
+$('#case-search').addEventListener('input', renderCases);
+$('#case-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  selectedCase = {
+    id:`GSJN-${nextCaseNumber++}`, county:$('#case-county').value, need:$('#case-need').value,
+    status:'Open', followup:'', tasks:[], referrals:[]
+  };
+  cases.push(selectedCase);
+  $('#case-filter').value = 'all';
+  $('#case-search').value = '';
+  event.currentTarget.reset();
+  clearWorkspaceFeedback();
+  renderCases();
+  renderCaseDetail();
+  $('#case-feedback').textContent = `${selectedCase.id} added and selected.`;
 });
+$('#case-update-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  selectedCase.status = $('#case-status').value;
+  selectedCase.followup = $('#case-followup').value;
+  renderCases();
+  $('#case-update-feedback').textContent = `Progress saved for ${selectedCase.id} for this session.`;
+});
+$('#task-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  selectedCase.tasks.push({name:$('#task-type').value, done:false});
+  renderTasks();
+  announce(`Sample task added to ${selectedCase.id}.`);
+});
+$('#referral-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  selectedCase.referrals.unshift({
+    service:$('#referral-service').value, method:$('#referral-method').value, status:'Planned (not sent)'
+  });
+  renderReferrals();
+  $('#referral-feedback').textContent = `Sample referral added to ${selectedCase.id}. No referral was sent.`;
+});
+renderCases();
+renderCaseDetail();
 
 function sum(records, key) { return records.reduce((total, record) => total + record[key], 0); }
 function renderBars(target, labels, records, key, group) {

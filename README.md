@@ -7,7 +7,7 @@ The landing page uses a forest-green and sage identity, clear resource entry poi
 ## Prototype limitations
 
 - The navigator uses prewritten, keyword-based responses and a limited contextual follow-up; it is not an AI service, a live navigator, or a substitute for professional advice. It may not understand every question. Chat messages remain in the page until starting over or refreshing; browser voice recognition may send audio to the browser's speech provider.
-- Cases, referrals, and dashboard figures are fictional. Referrals are not sent, and workspace changes disappear when the page is refreshed. Do not enter real personal or sensitive information.
+- The case workspace supports fictional intake, status and follow-up dates, tasks, and referral tracking. Changes disappear when the page is refreshed, referrals are not sent, and follow-up dates do not trigger reminders. It is not a secure case-management system; do not enter real personal or sensitive information. Dashboard figures are separate fictional aggregates, not workspace data.
 - The county selector lists all 159 Georgia counties. Direct local aging agency contacts are included for Bibb, Chatham, Cobb, and Fulton; for other counties, use the linked statewide directory. Services and eligibility should be confirmed with providers.
 - The safety check-in is not a diagnosis or a report. Call 911 for immediate danger.
 - The fraud risk assessment is an optional, local-only demonstration: answers are not sent or saved and disappear on refresh or starting over. Its warning signs and next steps cannot confirm or rule out fraud, and submitting it does not make a report. Do not enter personal or sensitive information.
