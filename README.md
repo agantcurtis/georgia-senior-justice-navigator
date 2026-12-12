@@ -2,7 +2,7 @@
 
 A static, GitHub Pages-compatible demonstration of a resource navigator for older Georgians. Open `index.html` in a browser or serve the directory with `python3 -m http.server 8000`.
 
-The landing page uses a forest-green and sage identity, clear resource entry points, responsive cards, and wrapping mobile navigation. Accessibility controls provide larger text, high contrast, and browser-based read-aloud.
+The landing page uses a forest-green and sage identity, clear resource entry points, responsive cards, and scrollable mobile navigation. Default text is enlarged with darker supporting copy; visible accessibility controls offer still larger text, a high-contrast theme, and browser-based read-aloud.
 
 The intake and triage interface can use the optional [Azure Functions intake API](api/README.md) through a separately deployed, authenticated same-origin gateway. No gateway is included or enabled by default; AI suggestions are unavailable until one is configured. The API accepts fictional, predefined choices only.
 

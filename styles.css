@@ -166,3 +166,149 @@ body.high-contrast .workflow-steps li,body.high-contrast .service-card{backgroun
 @media(max-width:480px){.service-grid{grid-template-columns:1fr}}
 .caregiver-path{margin-bottom:20px}.caregiver-path .panel-title{margin-bottom:8px}.caregiver-path>p{max-width:900px;line-height:1.6}.caregiver-steps{list-style:none;padding:0;margin:18px 0 0}.caregiver-steps li{border-top:1px solid var(--border)}.caregiver-steps label{display:flex;align-items:flex-start;gap:12px;padding:14px 0 8px;cursor:pointer}.caregiver-steps input{width:19px;height:19px;flex:none;margin:0;accent-color:#2b654f}.caregiver-steps label span{display:grid;gap:4px}.caregiver-steps strong{color:#315348;font-size:.82rem}.caregiver-steps small{color:#526a5c;font-size:.74rem;line-height:1.55}.caregiver-steps li>p{margin:0 0 14px 31px;font-size:.74rem;line-height:1.6}.caregiver-steps a{color:#39725c;font-weight:700}
 body.high-contrast .caregiver-steps li{border-color:#222}body.high-contrast .caregiver-steps strong,body.high-contrast .caregiver-steps small{color:#111}
+
+:root {
+  font-size: 20px;
+  --muted: #40554a;
+  --border: #c7d2c8;
+}
+
+html.large-text {
+  font-size: 24px;
+}
+
+.accessibility {
+  gap: 5px;
+}
+
+.accessibility button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 4px 8px;
+  color: #244b3e;
+}
+
+.accessibility button .control-label {
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.eyebrow,
+.nav-label,
+.sidebar-foot,
+.prototype-pill,
+.count-pill,
+.status,
+.message-label,
+.resource-tag,
+.dashboard-hero-badge span,
+.metric span,
+.metric small {
+  font-size: max(.75rem, .85em);
+  color: #40554a;
+}
+
+.nav-label,
+.sidebar-foot,
+.art-card span,
+.intro,
+.hero-note,
+.section-heading p:not(.eyebrow),
+.sidebar-help,
+.impact-strip strong,
+.card-link,
+.impact-strip small,
+.feature-card p,
+.home-bottom p:not(.eyebrow),
+.steps small,
+.inner-heading > p:last-child,
+.notice,
+.panel p,
+.tips-panel ul,
+.form-hint,
+.dashboard-context,
+.dashboard-hero-badge small,
+.progress-row,
+.bar-row,
+.trend-column,
+.referral-legend,
+.planning-next ul,
+.forms-directory,
+.caregiver-steps small,
+.caregiver-steps li > p,
+.service-card p,
+.workflow-steps span,
+.resource-summary p:not(.eyebrow),
+.resource-card p,
+.footer {
+  color: #40554a;
+}
+
+.page-heading h1 em {
+  color: #3f6546;
+}
+
+#home .eyebrow {
+  color: #40554a;
+}
+
+.navigation a,
+.sidebar-help,
+.topbar,
+.intro,
+.hero-note,
+.impact-strip strong,
+.impact-strip small,
+.section-heading p:not(.eyebrow),
+.feature-card p,
+.card-link,
+.home-bottom p:not(.eyebrow),
+.steps strong,
+.steps small,
+.inner-heading > p:last-child,
+.notice,
+.emergency,
+.panel p,
+.panel li,
+.resource-actions a,
+label,
+.quick-prompts button,
+.message p,
+.form-hint,
+.caregiver-steps small,
+.caregiver-steps li > p,
+.button {
+  font-size: max(.9rem, 1em);
+}
+
+.form-hint {
+  font-size: max(.9rem, 1em) !important;
+}
+
+.table-wrap table {
+  font-size: .85rem;
+}
+
+@media (max-width: 760px) {
+  .navigation {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .navigation a {
+    flex: none;
+  }
+
+  .accessibility {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  .accessibility button {
+    min-width: 44px;
+  }
+}
